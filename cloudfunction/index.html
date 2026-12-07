@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>联横充电桩查看</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --accent: #146343;
+      --line: #d5e1da;
+      --muted: #6b7d73;
+      --free: #146343;
+      --busy: #9a6b1f;
+      --none: #a03d3d;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f6f4;
+      font: 1rem/1.5 Inter, system-ui, "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    }
+
+    main {
+      width: min(42rem, calc(100% - 2rem));
+      margin-inline: auto;
+      padding-block: clamp(1.5rem, 5vw, 3rem);
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      color: var(--accent);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul + ul {
+      margin-block-start: 1.125rem;
+    }
+
+    li {
+      display: grid;
+    }
+
+    .station-link {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 3.75rem;
+      padding: 0.375rem;
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      background: #fff;
+      color: var(--accent);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-align: center;
+      text-wrap: balance;
+      text-decoration: none;
+    }
+
+    .station-link:hover,
+    .station-link:focus-visible {
+      background: #f6faf7;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .free-badge {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .free-badge[data-state="free"] {
+      color: var(--free);
+    }
+
+    .free-badge[data-state="busy"] {
+      color: var(--busy);
+    }
+
+    .free-badge[data-state="none"] {
+      color: var(--none);
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0.6rem 0 0;
+    }
+
+    .refresh-btn {
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .refresh-btn:hover:not(:disabled) {
+      background: #f6faf7;
+    }
+
+    .refresh-btn:disabled {
+      color: var(--muted);
+      cursor: progress;
+    }
+
+    .hint {
+      margin: 0.5rem 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      text-align: center;
+      text-wrap: balance;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>联横充电桩查看</h1>
+
+    <p class="summary" id="summary">正在获取空闲状态…</p>
+
+    <div class="toolbar">
+      <button class="refresh-btn" id="refreshBtn" type="button">立即刷新</button>
+    </div>
+
+    <p class="hint">
+      点击站名可直接进入充电小程序扫码充电；状态每 3 分钟自动更新一次，也可点上方按钮手动刷新。
+    </p>
+
+    <ul role="list">
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G383693" data-code="G383693">
+          东南校区工训楼-左
+          <span class="free-badge" data-code="G383693">…</span>
+        </a>
+      </li>
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G6107746" data-code="G6107746">
+          东南校区工训楼-中
+          <span class="free-badge" data-code="G6107746">…</span>
+        </a>
+      </li>
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G6107747" data-code="G6107747">
+          东南校区工训楼-右
+          <span class="free-badge" data-code="G6107747">…</span>
+        </a>
+      </li>
+    </ul>
+
+    <ul role="list">
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G6291260" data-code="G6291260">
+          南食堂南侧-左
+          <span class="free-badge" data-code="G6291260">…</span>
+        </a>
+      </li>
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G601485" data-code="G601485">
+          南食堂南侧-右
+          <span class="free-badge" data-code="G601485">…</span>
+        </a>
+      </li>
+    </ul>
+
+    <ul role="list">
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G443463" data-code="G443463">
+          生态楼-左
+          <span class="free-badge" data-code="G443463">…</span>
+        </a>
+      </li>
+      <li>
+        <a class="station-link" href="https://www.washpayer.com/userLogin?l=G443452" data-code="G443452">
+          生态楼-右
+          <span class="free-badge" data-code="G443452">…</span>
+        </a>
+      </li>
+    </ul>
+  </main>
+
+  <script>
+    /*
+     * 数据源按优先级依次尝试，任一成功即停止：
+     *   1. ?api=<url>       —— 显式指定动态 API
+     *   2. /api/status      —— 同源后端（有后端时用它，可 ?refresh=1 强制重抓）
+     *   3. status.json      —— 静态数据文件（GitHub Pages / 纯静态托管）
+     *
+     * 静态托管时 status.json 由定时任务生成；页面每 3 分钟自动拉一次。
+     */
+    const params = new URLSearchParams(location.search);
+    const explicitApi = params.get('api');
+
+    const SOURCES = explicitApi
+      ? [explicitApi]
+      : ['/api/status', 'status.json'];
+
+    const summaryEl = document.getElementById('summary');
+    const refreshBtn = document.getElementById('refreshBtn');
+    let lastGood = null;
+
+    function setBadge(code, text, state) {
+      const el = document.querySelector(`.free-badge[data-code="${code}"]`);
+      if (!el) return;
+      el.textContent = text;
+      if (state) el.dataset.state = state;
+      else el.removeAttribute('data-state');
+    }
+
+    function render(data) {
+      const piles = data.piles || [];
+      let okCount = 0;
+
+      for (const p of piles) {
+        if (!p.ok) {
+          setBadge(p.logicalCode, '状态未知', null);
+          continue;
+        }
+        okCount += 1;
+
+        if (p.total === 0) {
+          setBadge(p.logicalCode, '暂无端口', null);
+        } else if (p.free === 0) {
+          setBadge(p.logicalCode, `已满 ${p.busy}/${p.total}`, 'none');
+        } else {
+          setBadge(p.logicalCode, `空闲 ${p.free}/${p.total}`, 'free');
+        }
+      }
+
+      if (!okCount) {
+        summaryEl.textContent = '暂时取不到状态，请稍后再试。';
+        return;
+      }
+      const t = data.updatedAt ? new Date(data.updatedAt) : null;
+      const when = t
+        ? t.toLocaleString('zh-CN', {
+            month: 'numeric', day: 'numeric',
+            hour: '2-digit', minute: '2-digit',
+          })
+        : '';
+      summaryEl.textContent = when ? `状态更新于 ${when}` : '';
+    }
+
+    async function tryFetch(url) {
+      // 静态 JSON 常被 CDN 缓存，加时间戳绕开
+      const bust = url.includes('.json') ? `?t=${Date.now()}` : '';
+      const res = await fetch(url + bust, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.piles)) throw new Error('bad shape');
+      // 至少要有一个桩真的取到数据，否则视为该源不可用，继续试下一个
+      if (!data.piles.some((p) => p && p.ok)) {
+        throw new Error(data.error || 'no usable pile');
+      }
+      return data;
+    }
+
+    async function load(force) {
+      const sources = force && !explicitApi
+        ? SOURCES.map((s) => (s === '/api/status' ? '/api/status?refresh=1' : s))
+        : SOURCES;
+
+      let data = lastGood;
+      for (const src of sources) {
+        try {
+          data = await tryFetch(src);
+          lastGood = data;
+          break;
+        } catch (e) {
+          /* 试下一个 */
+        }
+      }
+
+      if (data) {
+        render(data);
+      } else {
+        summaryEl.textContent = '状态获取失败：后端未启动或数据文件缺失';
+        for (const el of document.querySelectorAll('.free-badge')) {
+          el.textContent = '—';
+          el.removeAttribute('data-state');
+        }
+      }
+    }
+
+    refreshBtn.addEventListener('click', async () => {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '刷新中…';
+      try {
+        await load(true);
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '立即刷新';
+      }
+    });
+
+    load();
+    // 每 3 分钟自动拉一次
+    setInterval(() => load(false), 3 * 60 * 1000);
+  </script>
+</body>
+</html>

@@ -18,6 +18,9 @@
  */
 
 const BASE = 'https://www.washpayer.com';
+const UPMA_API = 'https://api.upma.cn';
+
+const { createZip } = require('./zip.js');
 
 const PILES = [
   ['G383693', '东南校区工训楼-左'],
@@ -219,6 +222,65 @@ async function commitToGitHub(text, summary) {
   return { ok: true, commit: j.commit && j.commit.sha ? j.commit.sha.slice(0, 8) : null, created: !sha };
 }
 
+/** 部署到上码（upma）：上传 zip → 触发部署 */
+async function deployToUpma(statusJson) {
+  const token = (process.env.UPMA_DEPLOY_TOKEN || '').trim();
+  const project = (process.env.UPMA_PROJECT_ID || '').trim();
+  if (!token || !project) {
+    return { skipped: '未配置 UPMA_DEPLOY_TOKEN / UPMA_PROJECT_ID' };
+  }
+
+  // 组装 zip：index.html（随函数包一起部署）+ status.json
+  let indexHtml;
+  try {
+    indexHtml = require('fs').readFileSync(require('path').join(__dirname, 'index.html'), 'utf-8');
+  } catch (e) {
+    return { skipped: '函数包里缺少 index.html' };
+  }
+
+  const zip = createZip([
+    { name: 'index.html', data: indexHtml },
+    { name: 'status.json', data: statusJson },
+  ]);
+
+  // 1) 取预签名上传地址
+  const up = await fetch(`${UPMA_API}/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-device-id': 'charger-status-cloudbase' },
+    body: JSON.stringify({ fileName: 'upload.zip', fileType: 'application/zip' }),
+  });
+  if (!up.ok) {
+    return { error: `/upload ${up.status}: ${(await up.text()).slice(0, 150)}` };
+  }
+  const upJson = await up.json();
+
+  // 2) PUT 上传
+  const put = await fetch(upJson.uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/zip' },
+    body: zip,
+  });
+  if (!put.ok) {
+    return { error: `PUT ${put.status}` };
+  }
+
+  // 3) 触发部署
+  const dep = await fetch(`${UPMA_API}/deploy/${project}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-device-id': 'charger-status-cloudbase',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ key: upJson.key }),
+  });
+  const depText = await dep.text();
+  if (!dep.ok) {
+    return { error: `/deploy ${dep.status}: ${depText.slice(0, 200)}` };
+  }
+  return { ok: true, key: upJson.key, url: upJson.publicUrl, response: depText.slice(0, 200) };
+}
+
 async function handle() {
   const token = (process.env.WASHPAYER_TOKEN || '').trim();
   if (!token) {
@@ -239,8 +301,15 @@ async function handle() {
   }
 
   const text = JSON.stringify(data, null, 2);
-  const gh = await commitToGitHub(text, digest(data));
-  CACHE = { at: Date.now(), data: { ...data, github: gh } };
+  const summary = digest(data);
+
+  // 目标 1：GitHub（Pages）
+  const gh = await commitToGitHub(text, summary);
+
+  // 目标 2：上码（静态托管，国内最快）
+  const upma = await deployToUpma(text);
+
+  CACHE = { at: Date.now(), data: { ...data, github: gh, upma } };
   return CACHE.data;
 }
 
