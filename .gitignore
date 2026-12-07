@@ -1,0 +1,22 @@
+# 私密文件：绝不提交
+tools/token.txt
+tools/hits.jsonl
+tools/hits.json
+tools/certs/
+token.txt
+hits.jsonl
+hits.json
+result.json
+
+# 本地产物
+__pycache__/
+*.pyc
+*.log
+.wrangler/
+
+# 需要提交
+# index.html                       —— 静态页面
+# status.json                      —— 数据快照（由定时任务更新）
+# update_status.py                 —— 抓取脚本
+# server.py                        —— 本地服务（页面 + API 同源）
+# .github/workflows/               —— 定时任务
