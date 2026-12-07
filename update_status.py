@@ -95,6 +95,13 @@ def main() -> int:
         "piles": piles,
     }
 
+    ok = len(piles) - failed
+
+    # 全部失败时保留原有 status.json —— 宁可显示旧数据，也不要把好数据覆盖成空
+    if ok == 0:
+        print("全部失败，保留原有 status.json 不覆盖", file=sys.stderr)
+        return 1
+
     # 安全网：写盘前再剥一次敏感字段
     payload = sanitize(payload)
 
@@ -108,16 +115,10 @@ def main() -> int:
         print("!! 检测到 token 残留在输出中，已删除 status.json", file=sys.stderr)
         return 1
 
-    ok = len(piles) - failed
     free = sum(p["free"] for p in piles if p["ok"])
     total = sum(p["total"] for p in piles if p["ok"])
     print(f"\n{ok}/{len(piles)} 个桩成功，全场空闲 {free}/{total}")
     print(f"已写入 {out}")
-
-    # 全失败时以非 0 退出，让 CI 报警
-    if ok == 0:
-        print("全部失败，退出码 1", file=sys.stderr)
-        return 1
     return 0
 
 
