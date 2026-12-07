@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T07:30:04.283Z",
+  "updatedAt": "2026-12-07T07:37:35.586Z",
   "error": null,
   "piles": [
     {
@@ -172,8 +172,8 @@
       "logicalCode": "G6107747",
       "name": "东南校区工训楼-右",
       "ok": true,
-      "free": 0,
-      "busy": 10,
+      "free": 1,
+      "busy": 9,
       "unavailable": 0,
       "unknown": 0,
       "total": 10,
@@ -216,9 +216,9 @@
         {
           "chargeIndex": "6",
           "portName": "6",
-          "rawStatus": "busy",
-          "statusText": "繁忙",
-          "group": "busy"
+          "rawStatus": "idle",
+          "statusText": "空闲",
+          "group": "free"
         },
         {
           "chargeIndex": "7",
@@ -338,8 +338,8 @@
       "logicalCode": "G601485",
       "name": "南食堂南侧-右",
       "ok": true,
-      "free": 2,
-      "busy": 8,
+      "free": 3,
+      "busy": 7,
       "unavailable": 0,
       "unknown": 0,
       "total": 10,
@@ -368,9 +368,9 @@
         {
           "chargeIndex": "4",
           "portName": "4",
-          "rawStatus": "busy",
-          "statusText": "繁忙",
-          "group": "busy"
+          "rawStatus": "idle",
+          "statusText": "空闲",
+          "group": "free"
         },
         {
           "chargeIndex": "5",
@@ -421,8 +421,8 @@
       "logicalCode": "G443463",
       "name": "生态楼-左",
       "ok": true,
-      "free": 1,
-      "busy": 9,
+      "free": 0,
+      "busy": 10,
       "unavailable": 0,
       "unknown": 0,
       "total": 10,
@@ -486,9 +486,9 @@
         {
           "chargeIndex": "9",
           "portName": "9",
-          "rawStatus": "idle",
-          "statusText": "空闲",
-          "group": "free"
+          "rawStatus": "busy",
+          "statusText": "繁忙",
+          "group": "busy"
         },
         {
           "chargeIndex": "10",
